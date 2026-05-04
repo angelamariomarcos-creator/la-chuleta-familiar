@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#fefaf0">
+  <title>La Chuleta Familiar — Manolo Avanzado</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@400;700&family=Inter:opsz,wght@14..32,400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #fefaf0; --card: #ffffff; --gold: #b8860b; --green: #2e7d64;
+      --blue: #3b82f6; --text: #2c2b28; --border: rgba(184,134,11,0.2);
+      --paper: #fff9e6;
+    }
+    body.dark {
+      --bg: #121826; --card: #1e293b; --gold: #f0c96a;
+      --text: #f3f4f6; --border: rgba(240,201,106,0.2);
+      --paper: #1e293b;
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; display: flex; flex-direction: column; transition: 0.2s; }
+    header { padding: 8px 14px; background: rgba(255,250,240,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+    .logo h1 { font-family: 'Bebas Neue'; font-size: 1.5rem; color: var(--gold); letter-spacing: 1px; }
+    .logo p { font-size: 0.55rem; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .icon-btn { background: var(--card); border: 1px solid var(--border); border-radius: 30px; padding: 5px 12px; cursor: pointer; font-size: 0.7rem; font-weight: 500; }
+    .tabs { display: flex; background: var(--card); border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .tab { flex: 1; text-align: center; padding: 10px 0; font-size: 0.7rem; font-weight: 700; cursor: pointer; color: #888; white-space: nowrap; }
+    .tab.active { color: var(--gold); border-bottom: 2px solid var(--gold); background: rgba(212,168,67,0.1); }
+    .view { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+    .view.active { display: flex; }
+    .super-container { display: flex; height: 100%; }
+    .cat-bar { width: 80px; background: var(--card); border-right: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: 12px 0; gap: 16px; }
+    .cat-btn { font-size: 1.6rem; background: none; border: none; cursor: pointer; padding: 8px; border-radius: 20px; }
+    .cat-btn.active { background: var(--gold); transform: scale(1.05); }
+    .prod-area { flex: 1; overflow-y: auto; padding: 12px; }
+    .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); gap: 10px; }
+    .prod-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 8px 4px; text-align: center; cursor: pointer; }
+    .prod-card.in-list { border-color: var(--green); }
+    .prod-emoji { font-size: 2rem; }
+    .prod-name { font-size: 0.65rem; font-weight: 600; }
+    .prod-price { font-size: 0.55rem; }
+    .notebook { flex: 1; overflow-y: auto; padding: 20px 16px; background: var(--paper); background-image: repeating-linear-gradient(var(--paper) 0px, var(--paper) 28px, #ddd0b0 29px); font-family: 'Caveat', cursive; font-size: 1.1rem; }
+    body.dark .notebook { background-image: repeating-linear-gradient(var(--paper) 0px, var(--paper) 28px, #3a3428 29px); }
+    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed rgba(0,0,0,0.1); }
+    .list-item.done { text-decoration: line-through; opacity: 0.6; }
+    .list-actions button { background: none; border: none; font-size: 1rem; margin-left: 10px; cursor: pointer; }
+    .chat-area { display: flex; flex-direction: column; height: 100%; }
+    .msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 85%; padding: 8px 14px; border-radius: 18px; font-size: 0.8rem; line-height: 1.4; }
+    .msg.user { align-self: flex-end; background: var(--blue); color: white; }
+    .msg.manolo { align-self: flex-start; background: var(--card); border: 1px solid var(--border); }
+    .quick-buttons { display: flex; gap: 8px; padding: 8px 12px; overflow-x: auto; background: var(--card); border-top: 1px solid var(--border); }
+    .quick-btn { background: rgba(212,168,67,0.2); border: none; border-radius: 30px; padding: 6px 14px; font-size: 0.7rem; font-weight: 500; color: var(--gold); cursor: pointer; white-space: nowrap; }
+    .chat-input { padding: 12px; background: var(--card); border-top: 1px solid var(--border); display: flex; gap: 8px; }
+    .chat-input input { flex: 1; padding: 8px 14px; border-radius: 30px; border: 1px solid var(--border); background: var(--bg); outline: none; }
+    .send-btn { background: var(--gold); border: none; width: 40px; border-radius: 50%; color: white; font-size: 1.1rem; cursor: pointer; }
+    .footer-actions { padding: 10px 16px; background: var(--card); border-top: 1px solid var(--border); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .btn { background: rgba(212,168,67,0.15); border: 1px solid var(--border); border-radius: 40px; padding: 5px 14px; font-size: 0.65rem; font-weight: 600; color: var(--gold); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .btn-wa { background: #25D366; border-color: #25D366; color: white; }
+    .btn-wa:hover { background: #128C7E; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--card); border: 1px solid var(--gold); border-radius: 40px; padding: 6px 16px; font-size: 0.7rem; z-index: 1000; transition: 0.3s; white-space: nowrap; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .ticket-gallery { display: flex; flex-wrap: wrap; gap: 15px; padding: 15px; }
+    .ticket-card { width: 150px; background: var(--card); border-radius: 12px; padding: 8px; text-align: center; border: 1px solid var(--border); }
+    .ticket-card img { width: 100%; height: 100px; object-fit: cover; border-radius: 8px; margin-bottom: 5px; }
+    .ticket-card button { background: red; color: white; border: none; border-radius: 20px; padding: 4px 8px; font-size: 0.6rem; cursor: pointer; }
+    .camera-input { margin: 15px; display: flex; gap: 10px; flex-wrap: wrap; }
+    @media (max-width: 600px) { .cat-bar { width: 70px; } .prod-grid { grid-template-columns: repeat(auto-fill, minmax(75px, 1fr)); } .ticket-card { width: 120px; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo"><h1>🥩 LA CHULETA FAMILIAR</h1><p>Manolo · Recetas completas · Ironías · Tickets</p></div>
+  <div class="actions">
+    <button class="icon-btn" id="installAppBtn" onclick="instalarApp()">📥 Instalar App</button>
+    <button class="icon-btn" onclick="shareOrInstall()">📲 Compartir</button>
+    <button class="icon-btn" onclick="toggleTheme()">🌓 Modo</button>
+    <button class="icon-btn" id="musicBtn" onclick="toggleMusic()">🎵 Música</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-tab="super">🛍️ SUPER</div>
+  <div class="tab" data-tab="lista">📋 LISTA</div>
+  <div class="tab" data-tab="manolo">🧔 MANOLO</div>
+  <div class="tab" data-tab="stats">📊 GASTOS</div>
+  <div class="tab" data-tab="historial">📅 HISTORIAL</div>
+  <div class="tab" data-tab="tickets">🎫 TICKETS</div>
+  <div class="tab" data-tab="addprod">➕ AÑADIR</div>
+</div>
+
+<!-- SUPER -->
+<div id="view-super" class="view active">
+  <div class="super-container">
+    <div class="cat-bar" id="catBar"></div>
+    <div class="prod-area"><div class="prod-grid" id="prodGrid"></div></div>
+  </div>
+</div>
+
+<!-- LISTA (con botón WhatsApp icono) -->
+<div id="view-lista" class="view">
+  <div class="notebook" id="listaNotebook"></div>
+  <div class="footer-actions">
+    <button class="btn btn-wa" onclick="enviarListaWhatsApp()">📱 WhatsApp</button>
+    <button class="btn" onclick="exportarListaPDF()">📄 Exportar PDF</button>
+    <button class="btn" onclick="completarLista()">✅ Completar compra</button>
+    <button class="btn" onclick="vaciarLista()">🗑️ Vaciar</button>
+  </div>
+</div>
+
+<!-- MANOLO CHAT -->
+<div id="view-manolo" class="view">
+  <div class="chat-area">
+    <div class="msgs" id="chatMsgs">
+      <div class="msg manolo">Hola, soy Manolo. Pregúntame: ¿Recetas completas?, ¿Qué falta?, Presupuesto (atención a las ironías), Consejos ahorro o Chistes malos.</div>
+    </div>
+    <div class="quick-buttons">
+      <button class="quick-btn" onclick="sendQuick('¿Recetas completas?')">🍳 Receta completa</button>
+      <button class="quick-btn" onclick="sendQuick('¿Qué me falta?')">🛒 ¿Qué falta?</button>
+      <button class="quick-btn" onclick="sendQuick('Presupuesto')">💰 Presupuesto</button>
+      <button class="quick-btn" onclick="sendQuick('Consejos ahorro')">💡 Ahorro</button>
+      <button class="quick-btn" onclick="sendQuick('Chiste')">😄 Chiste</button>
+    </div>
+    <div class="chat-input">
+      <input type="text" id="chatInput" placeholder="Habla con Manolo..." onkeypress="if(event.key==='Enter') sendMessage()">
+      <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- ESTADÍSTICAS -->
+<div id="view-stats" class="view">
+  <div style="padding: 20px; overflow-y: auto;">
+    <canvas id="gastosChart" style="max-height: 220px; width: 100%;"></canvas>
+    <div style="margin-top: 20px; text-align: center;">
+      <p><strong>Presupuesto total:</strong> <span id="budgetDisplay">80€</span></p>
+      <p><strong>Gasto actual:</strong> <span id="totalSpent">0€</span></p>
+      <input type="number" id="budgetInput" value="80" step="5" style="width: 90px; padding: 6px; border-radius: 30px; border:1px solid var(--border); background:var(--card);">
+      <button class="btn" onclick="updateBudget()">Actualizar</button>
+      <button class="btn" onclick="sendQuick('Consejos ahorro')" style="margin-top: 10px;">💡 Ver consejos</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORIAL -->
+<div id="view-historial" class="view">
+  <div style="padding: 20px; overflow-y: auto;">
+    <canvas id="historialChart" style="max-height: 200px; width: 100%; margin-bottom: 20px;"></canvas>
+    <div id="historialLista" style="display: flex; flex-direction: column; gap: 12px;"></div>
+  </div>
+</div>
+
+<!-- TICKETS -->
+<div id="view-tickets" class="view">
+  <div style="padding: 15px;">
+    <div class="camera-input">
+      <button class="btn" onclick="abrirCamara()">📷 Escanear ticket (cámara)</button>
+      <button class="btn" onclick="subirImagen()">🖼️ Subir imagen</button>
+      <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="procesarImagen(this)">
+    </div>
+    <div id="ticketGallery" class="ticket-gallery"></div>
+  </div>
+</div>
+
+<!-- AÑADIR PRODUCTO -->
+<div id="view-addprod" class="view">
+  <div style="padding: 20px; display: flex; flex-direction: column; gap: 16px;">
+    <input type="text" id="newProdName" placeholder="Nombre">
+    <select id="newProdCat">
+      <option value="fruta">🍎 Fruta</option><option value="carne">🥩 Carne</option><option value="lacteos">🥛 Lácteos</option>
+      <option value="panaderia">🥖 Panadería</option><option value="verdura">🥬 Verdura</option>
+      <option value="charcuteria">🍖 Charcutería</option><option value="otros">📦 Otros</option>
+    </select>
+    <input type="number" id="newProdPrice" placeholder="Precio (€)" step="0.01">
+    <input type="text" id="newProdEmoji" placeholder="Emoji">
+    <button class="btn" onclick="addCustomProduct()" style="background: var(--gold); color:white;">➕ Añadir</button>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+  // ==================== BASE DE DATOS ====================
+  let productos = [
+    {id:0,name:'Ajos',cat:'verdura',price:0.95,emoji:'🧄'},{id:1,name:'Azúcar',cat:'otros',price:1.20,emoji:'🍬'},
+    {id:2,name:'Baguette',cat:'panaderia',price:0.85,emoji:'🥖'},{id:3,name:'Banana',cat:'fruta',price:1.50,emoji:'🍌'},
+    {id:4,name:'Cebollas',cat:'verdura',price:1.10,emoji:'🧅'},{id:5,name:'Chorizo',cat:'charcuteria',price:4.50,emoji:'🍖'},
+    {id:6,name:'Huevos',cat:'lacteos',price:2.50,emoji:'🥚'},{id:7,name:'Leche',cat:'lacteos',price:1.15,emoji:'🥛'},
+    {id:8,name:'Manzanas',cat:'fruta',price:2.20,emoji:'🍎'},{id:9,name:'Pechuga Pollo',cat:'carne',price:5.90,emoji:'🍗'},
+    {id:10,name:'Tomates',cat:'verdura',price:2.10,emoji:'🍅'},{id:11,name:'Queso',cat:'lacteos',price:3.20,emoji:'🧀'},
+    {id:12,name:'Pimientos',cat:'verdura',price:1.80,emoji:'🫑'},{id:13,name:'Plátanos',cat:'fruta',price:1.80,emoji:'🍌'},
+    {id:14,name:'Pan integral',cat:'panaderia',price:1.40,emoji:'🍞'},{id:15,name:'Yogur',cat:'lacteos',price:0.65,emoji:'🥄'},
+    {id:16,name:'Jamón Serrano',cat:'charcuteria',price:8.90,emoji:'🍖'},{id:17,name:'Aceite Oliva',cat:'otros',price:4.20,emoji:'🫒'}
+  ];
+  let listaCompra = JSON.parse(localStorage.getItem('chuleta_lista')) || [];
+  let totalBudget = parseFloat(localStorage.getItem('chuleta_budget') || '80');
+  if(document.getElementById('budgetInput')) document.getElementById('budgetInput').value = totalBudget;
+  let currentCat = 'todos';
+  let historialCompras = JSON.parse(localStorage.getItem('chuleta_historial')) || [];
+  let tickets = JSON.parse(localStorage.getItem('chuleta_tickets')) || [];
+
+  const CATS = [
+    { key: 'todos', emoji: '🌟', nombre: 'Todo' }, { key: 'fruta', emoji: '🍎', nombre: 'Fruta' },
+    { key: 'carne', emoji: '🥩', nombre: 'Carne' }, { key: 'lacteos', emoji: '🥛', nombre: 'Lácteos' },
+    { key: 'verdura', emoji: '🥬', nombre: 'Verdura' }, { key: 'panaderia', emoji: '🥖', nombre: 'Pan' },
+    { key: 'charcuteria', emoji: '🍖', nombre: 'Charcutería' }, { key: 'otros', emoji: '📦', nombre: 'Otros' }
+  ];
+
+  function saveLista() { localStorage.setItem('chuleta_lista', JSON.stringify(listaCompra)); renderAll(); }
+  function updateBudget() { totalBudget = parseFloat(document.getElementById('budgetInput').value) || 80; localStorage.setItem('chuleta_budget', totalBudget); renderAll(); }
+  function renderAll() { renderCategorias(); renderProductos(); renderLista(); renderStats(); renderHistorial(); renderTickets(); }
+
+  function renderCategorias() {
+    const bar = document.getElementById('catBar');
+    bar.innerHTML = '';
+    CATS.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = 'cat-btn' + (currentCat === cat.key ? ' active' : '');
+      btn.textContent = cat.emoji;
+      btn.title = cat.nombre;
+      btn.onclick = () => { currentCat = cat.key; renderAll(); };
+      bar.appendChild(btn);
+    });
+  }
+
+  function renderProductos() {
+    const grid = document.getElementById('prodGrid');
+    let filtrados = currentCat === 'todos' ? productos : productos.filter(p => p.cat === currentCat);
+    grid.innerHTML = '';
+    filtrados.forEach(p => {
+      const inList = listaCompra.some(item => item.id === p.id);
+      const div = document.createElement('div');
+      div.className = `prod-card ${inList ? 'in-list' : ''}`;
+      div.innerHTML = `<div class="prod-emoji">${p.emoji}</div><div class="prod-name">${p.name}</div><div class="prod-price">${p.price.toFixed(2)}€</div>`;
+      div.onclick = () => toggleProducto(p.id);
+      grid.appendChild(div);
+    });
+  }
+
+  function toggleProducto(id) {
+    const idx = listaCompra.findIndex(i => i.id === id);
+    if (idx === -1) { const prod = productos.find(p => p.id === id); listaCompra.push({ ...prod, checked: false }); }
+    else { listaCompra.splice(idx, 1); }
+    saveLista();
+  }
+
+  function renderLista() {
+    const container = document.getElementById('listaNotebook');
+    if (!listaCompra.length) { container.innerHTML = '<p style="text-align:center; margin-top:40px;">🛒 ¡Añade productos desde la tienda!</p>'; return; }
+    container.innerHTML = listaCompra.map(item => `
+      <div class="list-item ${item.checked ? 'done' : ''}">
+        <span>${item.emoji} ${item.name} - ${item.price.toFixed(2)}€</span>
+        <div class="list-actions"><button onclick="marcarItem(${item.id})">${item.checked ? '↩️' : '✅'}</button><button onclick="eliminarItem(${item.id})">🗑️</button></div>
+      </div>
+    `).join('');
+  }
+
+  function marcarItem(id) { const item = listaCompra.find(i => i.id === id); if (item) item.checked = !item.checked; saveLista(); }
+  function eliminarItem(id) { listaCompra = listaCompra.filter(i => i.id !== id); saveLista(); }
+  function vaciarLista() { if (confirm('¿Vaciar toda la lista?')) { listaCompra = []; saveLista(); } }
+  
+  function completarLista() {
+    if (!listaCompra.length) { showToast('📭 No hay nada que completar'); return; }
+    const total = listaCompra.reduce((a,i)=>a+i.price,0);
+    const fecha = new Date().toISOString().split('T')[0];
+    historialCompras.unshift({ fecha, total, productos: [...listaCompra], presupuesto: totalBudget });
+    if (historialCompras.length > 30) historialCompras.pop();
+    localStorage.setItem('chuleta_historial', JSON.stringify(historialCompras));
+    listaCompra = [];
+    saveLista();
+    showToast(`✅ ¡Compra completada! Total: ${total.toFixed(2)}€`);
+  }
+
+  let gastosChartInstance = null;
+  function renderStats() {
+    const total = listaCompra.reduce((acc, i) => acc + i.price, 0);
+    document.getElementById('totalSpent').innerText = total.toFixed(2) + '€';
+    document.getElementById('budgetDisplay').innerText = totalBudget.toFixed(2) + '€';
+    const cats = ['fruta', 'carne', 'lacteos', 'verdura', 'panaderia'];
+    const gastosPorCat = cats.map(cat => listaCompra.filter(i => i.cat === cat).reduce((a,i) => a + i.price, 0));
+    const ctx = document.getElementById('gastosChart').getContext('2d');
+    if (gastosChartInstance) gastosChartInstance.destroy();
+    gastosChartInstance = new Chart(ctx, {
+      type: 'doughnut',
+      data: { labels: cats.map(c => CATS.find(cat => cat.key === c)?.emoji + ' ' + (CATS.find(cat => cat.key === c)?.nombre || c)), datasets: [{ data: gastosPorCat, backgroundColor: ['#f97316', '#ef4444', '#3b82f6', '#22c55e', '#eab308'], borderWidth: 0 }] },
+      options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+
+  let historialChartInstance = null;
+  function renderHistorial() {
+    const container = document.getElementById('historialLista');
+    if (!historialCompras.length) { container.innerHTML = '<p style="text-align:center; margin-top:40px;">📅 Aún no hay compras completadas.</p>'; if(historialChartInstance) historialChartInstance.destroy(); return; }
+    const ultimos7 = historialCompras.slice(0,7).reverse();
+    const ctx = document.getElementById('historialChart').getContext('2d');
+    if (historialChartInstance) historialChartInstance.destroy();
+    historialChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: { labels: ultimos7.map(c => c.fecha), datasets: [{ label: 'Gasto (€)', data: ultimos7.map(c => c.total), borderColor: '#b8860b', tension: 0.3, fill: false }] },
+      options: { responsive: true }
+    });
+    container.innerHTML = historialCompras.slice(0,15).map(compra => `<div style="background:var(--card); border-radius:16px; padding:12px; border:1px solid var(--border);"><div style="display:flex; justify-content:space-between;"><strong>📅 ${compra.fecha}</strong><span>💰 ${compra.total.toFixed(2)}€</span></div><div style="font-size:0.7rem;">${compra.productos.map(p => p.name).join(', ')}</div></div>`).join('');
+  }
+
+  // TICKETS
+  function renderTickets() {
+    const gallery = document.getElementById('ticketGallery');
+    if (!gallery) return;
+    gallery.innerHTML = '';
+    tickets.forEach((ticket, idx) => {
+      const div = document.createElement('div');
+      div.className = 'ticket-card';
+      div.innerHTML = `<img src="${ticket.data}" alt="Ticket"><button onclick="eliminarTicket(${idx})">🗑️</button>`;
+      gallery.appendChild(div);
+    });
+    if (tickets.length === 0) gallery.innerHTML = '<p style="text-align:center;">No hay tickets guardados. Escanea o sube uno.</p>';
+  }
+  function guardarTicket(dataUrl) {
+    tickets.push({ data: dataUrl, fecha: new Date().toISOString() });
+    if (tickets.length > 20) tickets.shift();
+    localStorage.setItem('chuleta_tickets', JSON.stringify(tickets));
+    renderTickets();
+    showToast('✅ Ticket guardado');
+  }
+  function eliminarTicket(idx) {
+    tickets.splice(idx, 1);
+    localStorage.setItem('chuleta_tickets', JSON.stringify(tickets));
+    renderTickets();
+  }
+  function abrirCamara() {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      const video = document.createElement('video');
+      video.style.position = 'fixed'; video.style.top = 0; video.style.left = 0; video.style.width = '100%'; video.style.height = '100%'; video.style.objectFit = 'cover'; video.style.zIndex = 2000;
+      document.body.appendChild(video);
+      navigator.mediaDevices.getUserMedia({ video: true }).then(stream => {
+        video.srcObject = stream;
+        video.play();
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        setTimeout(() => {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          context.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          guardarTicket(dataUrl);
+          stream.getTracks().forEach(track => track.stop());
+          video.remove();
+        }, 1000);
+        showToast('Enfoca el ticket y espera 1 segundo...');
+      }).catch(err => showToast('Error al acceder a la cámara: ' + err.message));
+    } else showToast('Este navegador no soporta cámara');
+  }
+  function subirImagen() { document.getElementById('fileInput').click(); }
+  function procesarImagen(input) {
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = e => guardarTicket(e.target.result);
+      reader.readAsDataURL(input.files[0]);
+      input.value = '';
+    }
+  }
+
+  function enviarListaWhatsApp() { 
+    if (!listaCompra.length) { showToast('📭 Lista vacía'); return; } 
+    let mensaje = "🛒 *LISTA COMPRA - LA CHULETA FAMILIAR*\n\n"; 
+    listaCompra.forEach(i => mensaje += `${i.checked ? '✅' : '⬜'} ${i.name} - ${i.price.toFixed(2)}€\n`); 
+    mensaje += `\n💰 Total: ${listaCompra.reduce((a,i)=>a+i.price,0).toFixed(2)}€\n🔗 Enviado desde Manolo IA`; 
+    window.open(`https://wa.me/?text=${encodeURIComponent(mensaje)}`, '_blank'); 
+  }
+  
+  function exportarListaPDF() { const total = listaCompra.reduce((a,i)=>a+i.price,0); const win = window.open(); win.document.write(`<html><head><title>Lista</title></head><body><h2>La Chuleta Familiar</h2><ul>${listaCompra.map(i=>`<li>${i.name} - ${i.price}€</li>`).join('')}</ul><p>Total: ${total.toFixed(2)}€</p></body></html>`); win.print(); showToast('📄 Vista de impresión'); }
+  function addCustomProduct() { let name = document.getElementById('newProdName').value.trim(); let cat = document.getElementById('newProdCat').value; let price = parseFloat(document.getElementById('newProdPrice').value); let emoji = document.getElementById('newProdEmoji').value.trim() || '📦'; if (!name || isNaN(price)) { showToast('Rellena nombre y precio'); return; } let newId = Math.max(...productos.map(p => p.id), -1) + 1; productos.push({ id: newId, name, cat, price, emoji }); renderAll(); showToast(`✅ ${name} añadido`); }
+
+  // ==================== GENERADORES: RECETA COMPLETA, CHISTES, CONSEJOS ====================
+  const platosBase = [
+    "Tortilla de patatas", "Lentejas con chorizo", "Pollo al horno", "Ensalada completa", "Macarrones boloñesa", "Gazpacho",
+    "Paella", "Fabada asturiana", "Cocido madrileño", "Merluza a la romana", "Pizza casera", "Hamburguesa", "Revuelto de setas",
+    "Arroz a la cubana", "Crema de calabaza", "Pisto manchego", "Solomillo al whisky", "Rabo de toro", "Arroz con pollo"
+  ];
+  function generarRecetaCompleta() {
+    const nombre = platosBase[Math.floor(Math.random() * platosBase.length)];
+    let ingredientes = [];
+    if (nombre.includes("Tortilla")) ingredientes = ["4 huevos", "3 patatas", "1 cebolla", "Aceite de oliva", "Sal"];
+    else if (nombre.includes("Lentejas")) ingredientes = ["400g lentejas", "1 chorizo", "1 cebolla", "2 dientes ajo", "Pimentón"];
+    else if (nombre.includes("Pollo")) ingredientes = ["1/2 pollo", "3 patatas", "2 dientes ajo", "Romero", "Aceite"];
+    else if (nombre.includes("Macarrones")) ingredientes = ["300g macarrones", "250g carne picada", "1 bote tomate frito", "1 cebolla", "Queso rallado"];
+    else ingredientes = ["Ingrediente principal", "1 cebolla", "2 dientes ajo", "Aceite de oliva", "Sal y especias"];
+    const pasos = "1. Preparar todos los ingredientes.\n2. Cocinar en una sartén grande con aceite.\n3. Añadir sal y especias al gusto.\n4. Servir caliente.";
+    return { nombre, ingredientes, pasos };
+  }
+
+  const chistesMalos = [
+    "¿Por qué los pájaros no usan Facebook? Porque ya tienen Twitter.",
+    "¿Qué hace un perro con un taladro? Perforra.",
+    "¿Cómo se despiden los químicos? Ácido un placer.",
+    "¿Qué le dice un semáforo a otro? No me mires, me estoy cambiando.",
+    "¿Por qué el libro de matemáticas es triste? Porque tiene muchos problemas.",
+    "¿Qué hace una abeja en el gimnasio? Zumba.",
+    "¿Por qué el pan no se aburre? Porque siempre está en su molde.",
+    "¿Qué le dice un pato a otro pato? Estamos empatados.",
+    "¿Cómo se queda un mago después de comer? Magordito."
+  ];
+  let chistesUsados = [];
+  function obtenerChisteNuevo() {
+    let disponibles = chistesMalos.filter(c => !chistesUsados.includes(c));
+    if (disponibles.length === 0) { chistesUsados = []; disponibles = chistesMalos; }
+    const elegido = disponibles[Math.floor(Math.random() * disponibles.length)];
+    chistesUsados.push(elegido);
+    return elegido;
+  }
+
+  const consejosAhorro = [
+    "Compra frutas y verduras de temporada: son más baratas y saben mejor.",
+    "Planifica tus comidas semanales y haz una lista para evitar compras impulsivas.",
+    "Aprovecha las ofertas, pero solo de productos que realmente necesites.",
+    "Compra a granel: ahorras en envases y suele ser más económico.",
+    "Evita comprar con hambre: las decisiones serán más racionales.",
+    "Revisa el fondo de la nevera antes de ir al supermercado.",
+    "Congela las sobras para tener comidas rápidas sin desperdiciar.",
+    "Usa aplicaciones de descuentos y cupones digitales."
+  ];
+  function obtenerConsejo() { return consejosAhorro[Math.floor(Math.random() * consejosAhorro.length)]; }
+
+  // ==================== CHAT PRINCIPAL (con ironías para presupuesto bajo) ====================
+  async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const msg = input.value.trim();
+    if (!msg) return;
+    addMessage(msg, 'user');
+    input.value = '';
+    let respuesta = '';
+    const lower = msg.toLowerCase();
+
+    if (lower.includes('receta') || lower.includes('cenar') || lower.includes('completa')) {
+      const receta = generarRecetaCompleta();
+      respuesta = `🍳 *${receta.nombre}*\n\n🧂 Ingredientes:\n${receta.ingredientes.map(i => `• ${i}`).join('\n')}\n\n📝 Preparación:\n${receta.pasos}`;
+    }
+    else if (lower.includes('falta') || lower.includes('comprar') || lower.includes('necesito')) {
+      const cats = { fruta: false, verdura: false, carne: false, lacteos: false };
+      listaCompra.forEach(i => { if (cats[i.cat] !== undefined) cats[i.cat] = true; });
+      const faltantes = Object.entries(cats).filter(([_,tiene]) => !tiene).map(([cat]) => cat);
+      if (faltantes.length === 0) respuesta = "¡Tienes de todo! La compra está equilibrada. 😊";
+      else respuesta = `Te sugiero añadir ${faltantes.join(', ')}. Por ejemplo: ${faltantes.map(f => productos.find(p => p.cat === f)?.name || f).join(', ')}.`;
+    }
+    else if (lower.includes('presupuesto') || lower.includes('gasto') || lower.includes('dinero')) {
+      const total = listaCompra.reduce((a,i)=>a+i.price,0);
+      const restante = totalBudget - total;
+      let ironia = "";
+      if (restante < 20) {
+        ironia = " ¡Vaya, vaya! Menos de 20 euros te quedan... ¿vas a comer aire esta semana? 😅 Mejor revisa la lista.";
+      } else if (restante < 40) {
+        ironia = " Cuidado, que el presupuesto empieza a crujir. Aprieta el cinturón.";
+      }
+      respuesta = `💰 Llevas gastado ${total.toFixed(2)}€ de ${totalBudget}€. Te quedan ${restante.toFixed(2)}€.${ironia}`;
+    }
+    else if (lower.includes('chiste')) {
+      respuesta = obtenerChisteNuevo();
+    }
+    else if (lower.includes('ahorro') || lower.includes('consejos')) {
+      respuesta = obtenerConsejo();
+    }
+    else {
+      respuesta = "Pregúntame sobre 'receta completa', 'qué falta', 'presupuesto', 'chiste' o 'consejos ahorro'.";
+    }
+    addMessage(respuesta, 'manolo');
+    hablar(respuesta);
+  }
+
+  function sendQuick(text) { document.getElementById('chatInput').value = text; sendMessage(); }
+  function addMessage(text, who) {
+    const container = document.getElementById('chatMsgs');
+    const div = document.createElement('div');
+    div.className = `msg ${who}`;
+    div.innerText = text;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  // Voz (limpia de emojis)
+  let vozManolo = null;
+  function cargarVoz() {
+    const voces = window.speechSynthesis.getVoices();
+    vozManolo = voces.find(v => v.lang === 'es-ES' && (v.name.includes('Google') || v.name.includes('Male') || v.name.includes('Jorge'))) || voces.find(v => v.lang === 'es-ES') || null;
+  }
+  if (typeof speechSynthesis !== 'undefined') {
+    speechSynthesis.onvoiceschanged = cargarVoz;
+    setTimeout(cargarVoz, 500);
+  }
+  function hablar(texto) {
+    if (!window.speechSynthesis) return;
+    let soloTexto = texto.replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(/[*_]/g, '');
+    const utterance = new SpeechSynthesisUtterance(soloTexto);
+    utterance.lang = 'es-ES';
+    utterance.rate = 0.9;
+    if (vozManolo) utterance.voice = vozManolo;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  }
+
+  // ==================== MÚSICA SENCILLA (primeras versiones) ====================
+  let audioCtx = null, musicPlaying = false, musicTimer = null;
+  function iniciarAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+  function playMelodia() {
+    if (!audioCtx || !musicPlaying) return;
+    const now = audioCtx.currentTime;
+    const notas = [262, 330, 392, 330, 294, 349, 440, 349];
+    const duracion = 0.4;
+    notas.forEach((frec, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = frec;
+      gain.gain.setValueAtTime(0.08, now + i * duracion);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * duracion + duracion - 0.05);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + i * duracion);
+      osc.stop(now + i * duracion + duracion);
+    });
+    musicTimer = setTimeout(playMelodia, notas.length * duracion * 1000 + 60);
+  }
+  function startMusic() { if (musicPlaying) return; iniciarAudio(); musicPlaying = true; audioCtx.resume().then(playMelodia).catch(()=>{}); document.getElementById('musicBtn').innerHTML = '🎵'; }
+  function stopMusic() { musicPlaying = false; clearTimeout(musicTimer); if(audioCtx) audioCtx.suspend(); document.getElementById('musicBtn').innerHTML = '🔇'; }
+  function toggleMusic() { musicPlaying ? stopMusic() : startMusic(); }
+  const enableMusicOnFirstTouch = () => { if (!musicPlaying) startMusic(); document.removeEventListener('click', enableMusicOnFirstTouch); document.removeEventListener('touchstart', enableMusicOnFirstTouch); };
+  document.addEventListener('click', enableMusicOnFirstTouch);
+  document.addEventListener('touchstart', enableMusicOnFirstTouch);
+
+  // ==================== INSTALABILIDAD PWA ====================
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const btn = document.getElementById('installAppBtn');
+    if (btn) btn.onclick = () => { if(deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(() => deferredPrompt = null); } };
+  });
+  function instalarApp() {
+    if (deferredPrompt) { deferredPrompt.prompt(); return; }
+    showToast('📲 Usa el menú del navegador → "Añadir a pantalla de inicio"');
+  }
+  function shareOrInstall() { if (navigator.share) navigator.share({ title: 'La Chuleta Familiar' }).catch(()=>{}); else showToast('Comparte el enlace'); }
+  function toggleTheme() { document.body.classList.toggle('dark'); showToast(document.body.classList.contains('dark') ? '🌙 Modo oscuro' : '☀️ Modo claro'); }
+  function showToast(msg, dur=2500) { const t = document.getElementById('toast'); t.innerText = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), dur); }
+
+  function initTabs() {
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const tabId = tab.getAttribute('data-tab');
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(`view-${tabId}`).classList.add('active');
+        if (tabId === 'historial') renderHistorial();
+        if (tabId === 'tickets') renderTickets();
+      });
+    });
+  }
+  initTabs();
+  renderAll();
+  setTimeout(cargarVoz, 1000);
+</script>
+</body>
+</html>
